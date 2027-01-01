@@ -31,6 +31,7 @@
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
+<div id="lanterns" aria-hidden="true"></div>
 
 <div id="count" role="timer" aria-label="Countdown to the New Year wish">
   <div class="ring">
@@ -52,12 +53,14 @@
   <p class="caps soft">With warmest wishes</p>
   <p class="sign">Muthu &amp; Family</p>
   <div class="controls">
-    <button id="more" type="button">More fireworks</button>
+    <button id="more" type="button"><span>More </span>fireworks</button>
     <button id="replay" type="button">Replay</button>
     <button id="sound" type="button">Sound on</button>
     <button id="share" type="button">Share</button>
   </div>
 </main>
+
+<div class="ground" aria-hidden="true"><div id="family"></div></div>
 
 <canvas id="fireworks" aria-hidden="true"></canvas>
 <script type="module" src="js/main.js"></script>

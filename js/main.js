@@ -1,4 +1,5 @@
 import { Show, countdown, drawStars, makeStars } from './fireworks.js';
+import { family, lanterns } from './characters.js';
 import { LOCAL, MESSAGES, RTL, localLanguage, matchLanguage, pickDifferent } from './messages.js';
 
 const $ = (id) => document.getElementById(id);
@@ -131,6 +132,18 @@ $('sound').addEventListener('click', () => {
 if (calm.matches) $('more').hidden = true;
 $('more').addEventListener('click', () => salvo(9));
 $('replay').addEventListener('click', play);
+
+// Fixed drawings from characters.js, never visitor input.
+$('family').innerHTML = family();
+$('lanterns').innerHTML = lanterns();
+$('family').addEventListener('click', () => {
+  if (calm.matches) return;
+  $('family').classList.add('happy');
+  salvo(3);
+});
+$('family').addEventListener('animationend', (e) => {
+  if (e.animationName === 'jump') $('family').classList.remove('happy');
+});
 
 $('share').addEventListener('click', async () => {
   if (navigator.share) {
