@@ -1,5 +1,6 @@
 import { Show, countdown, drawStars, makeStars } from './fireworks.js';
-import { family, lanterns } from './characters.js';
+import { lanterns, skylineSvg } from './figures.js';
+import { createStroll } from './stroll.js';
 import { LOCAL, MESSAGES, RTL, localLanguage, matchLanguage, pickDifferent } from './messages.js';
 
 const $ = (id) => document.getElementById(id);
@@ -7,6 +8,10 @@ const ctx = $('fireworks').getContext('2d');
 const starCtx = $('stars').getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const show = new Show({ onBurst: boom });
+// Fixed drawings from figures.js, never visitor input.
+$('skyline').innerHTML = skylineSvg();
+$('lanterns').innerHTML = lanterns();
+const stroll = createStroll($('family'), $('released'), window.gsap);
 let stars = [];
 const shareUrl = document.querySelector('link[rel=canonical]').href;
 const params = new URLSearchParams(location.search);
@@ -29,6 +34,7 @@ function resize() {
   stars = makeStars(innerWidth, innerHeight);
   drawStars(starCtx, stars, innerWidth, innerHeight, 0);
   show.resize(innerWidth, innerHeight);
+  stroll.resize();
   if (calm.matches && celebrating) still();
 }
 
@@ -90,6 +96,7 @@ async function play() {
   document.body.className = 'revealed';
   celebrating = true;
   if (calm.matches) return still();
+  stroll.start();
   for (const [x, y] of [[0.5, 0.14], [0.16, 0.3], [0.84, 0.26]]) show.explode(show.width * x, show.height * y, 'peony');
   salvo(5);
 }
@@ -133,16 +140,10 @@ if (calm.matches) $('more').hidden = true;
 $('more').addEventListener('click', () => salvo(9));
 $('replay').addEventListener('click', play);
 
-// Fixed drawings from characters.js, never visitor input.
-$('family').innerHTML = family();
-$('lanterns').innerHTML = lanterns();
 $('family').addEventListener('click', () => {
   if (calm.matches) return;
-  $('family').classList.add('happy');
+  stroll.cheer();
   salvo(3);
-});
-$('family').addEventListener('animationend', (e) => {
-  if (e.animationName === 'jump') $('family').classList.remove('happy');
 });
 
 $('share').addEventListener('click', async () => {

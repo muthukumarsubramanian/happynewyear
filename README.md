@@ -5,7 +5,7 @@ An animated New Year card: a 3-second countdown, then fireworks and a message fr
 **Open it:** https://muthukumarsubramanian.github.io/happynewyear/?v=2
 
 - Edit the wishes in `js/messages.js`. Each load and replay picks a different one.
-- The walking family, dog and lanterns are drawn in `js/characters.js` and animated in `style.css`. Tap the family to make them jump.
+- The family silhouettes and skyline are drawn in `js/figures.js` and moved by `js/stroll.js` with [GSAP](https://gsap.com/licensing/) (`js/gsap.min.js`). Tap the family to make them cheer.
 - Visitors also get a greeting in their device language, or in the main language of their time zone. If neither gives one clear language (an English phone in India, for example), the page stays in English. Nothing is sent anywhere. Add `&lang=ta` (or `hi`, `te`, `fr`...) to the link to choose it yourself.
 - Run locally with `npm start`, then open http://localhost:8027.
 - Run the tests with `npm test` (no dependencies to install).
