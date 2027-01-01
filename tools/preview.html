@@ -1,0 +1,25 @@
+<!DOCTYPE html><!-- Source of assets/preview.jpg and icon.png; see README -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../style.css">
+<style>
+body{height:100vh;overflow:hidden;display:grid;place-items:center;text-align:center}
+#fireworks{z-index:-1}
+h1{font-size:82px;margin:0}h1 span{font-size:2.3em}p{font-size:32px;margin:14px 0 0;color:#fff6d6}
+.icon h1{font-size:0}.icon h1 span{font-size:172px;letter-spacing:0;padding:0}.icon p{display:none}
+</style>
+<canvas id="stars"></canvas><canvas id="fireworks"></canvas>
+<main><h1>Happy New Year <span>2027</span></h1><p>Warm wishes from Muthu</p></main>
+<script type="module">
+import { Show, makeStars, drawStars } from '../js/fireworks.js';
+let seed = 27; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const icon = location.hash === '#icon'; document.body.classList.toggle('icon', icon);
+const W = innerWidth, H = innerHeight;
+const [stars, sky] = ['stars', 'fireworks'].map((id) => { const c = document.getElementById(id); c.width = W; c.height = H; return c.getContext('2d'); });
+drawStars(stars, makeStars(W, H, random), W, H, 0);
+const s = new Show({ random }); s.resize(W, H);
+const shells = icon ? [[.5,.1,'peony','#fb7185'],[.2,.72,'peony','#22d3ee'],[.8,.72,'peony','#fbbf24']] :
+ [[.1,.28,'peony','#fb7185'],[.9,.26,'peony','#22d3ee'],[.11,.74,'peony','#34d399'],[.89,.74,'peony','#fbbf24'],[.5,0,'peony','#e879f9']];
+for (const a of shells) s.explode(W*a[0], H*a[1], a[2], a[3]);
+for (let i = 0; i < 24; i++) s.step(1/40);
+s.draw(sky);
+</script>
