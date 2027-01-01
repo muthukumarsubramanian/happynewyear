@@ -5,7 +5,7 @@ An animated New Year card: a 3-second countdown, then fireworks and a message fr
 **Open it:** https://muthukumarsubramanian.github.io/happynewyear/?v=2
 
 - Edit the wishes in `js/messages.js`. Each load and replay picks a different one.
-- Visitors also get a greeting in a local language, chosen from their device language or time zone. Nothing is sent anywhere. Add `&lang=ta` (or `hi`, `te`, `fr`...) to the link to choose it yourself.
+- Visitors also get a greeting in their device language, or in the main language of their time zone. If neither gives one clear language (an English phone in India, for example), the page stays in English. Nothing is sent anywhere. Add `&lang=ta` (or `hi`, `te`, `fr`...) to the link to choose it yourself.
 - Run locally with `npm start`, then open http://localhost:8027.
 - Run the tests with `npm test` (no dependencies to install).
 - The link thumbnail is `assets/preview-family.jpg`, a 1200x630 screenshot of `tools/preview.html`. `assets/icon.png` is the same page at 180x180 with `#icon`.

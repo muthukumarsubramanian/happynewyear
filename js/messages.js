@@ -49,19 +49,17 @@ export const LOCAL = {
 };
 export const RTL = ['ar', 'ur'];
 
-const INDIA = ['ta', 'hi', 'te', 'kn', 'ml', 'bn', 'mr', 'gu', 'pa'];
-
-// Time zone city -> languages spoken there. English-only places are left out on purpose.
+// Time zone city -> its main language. Places with several, such as India, Singapore or
+// Switzerland, are left out on purpose: guessing could greet someone in the wrong language.
 export const ZONES = {
-  Kolkata: INDIA, Calcutta: INDIA,
-  Colombo: ['si', 'ta'], Dhaka: ['bn'], Kathmandu: ['ne'], Katmandu: ['ne'], Karachi: ['ur'],
-  Dubai: ['ar'], Riyadh: ['ar'], Qatar: ['ar'], Kuwait: ['ar'], Bahrain: ['ar'], Muscat: ['ar'], Cairo: ['ar'],
-  Singapore: ['zh', 'ms', 'ta'], Kuala_Lumpur: ['ms', 'zh', 'ta'], Jakarta: ['id'], Bangkok: ['th'],
-  Ho_Chi_Minh: ['vi'], Saigon: ['vi'], Manila: ['fil'], Shanghai: ['zh'], Hong_Kong: ['zh-Hant'], Taipei: ['zh-Hant'],
-  Tokyo: ['ja'], Seoul: ['ko'], Istanbul: ['tr'], Moscow: ['ru'],
-  Paris: ['fr'], Berlin: ['de'], Vienna: ['de'], Zurich: ['de', 'fr', 'it'], Brussels: ['nl', 'fr'], Amsterdam: ['nl'],
-  Madrid: ['es'], Rome: ['it'], Lisbon: ['pt'], Stockholm: ['sv'], Warsaw: ['pl'],
-  Mexico_City: ['es'], Bogota: ['es'], Lima: ['es'], Santiago: ['es'], Buenos_Aires: ['es'], Sao_Paulo: ['pt'],
+  Dhaka: 'bn', Kathmandu: 'ne', Katmandu: 'ne', Karachi: 'ur',
+  Dubai: 'ar', Riyadh: 'ar', Qatar: 'ar', Kuwait: 'ar', Bahrain: 'ar', Muscat: 'ar', Cairo: 'ar',
+  Jakarta: 'id', Bangkok: 'th',
+  Ho_Chi_Minh: 'vi', Saigon: 'vi', Manila: 'fil', Shanghai: 'zh', Hong_Kong: 'zh-Hant', Taipei: 'zh-Hant',
+  Tokyo: 'ja', Seoul: 'ko', Istanbul: 'tr', Moscow: 'ru',
+  Paris: 'fr', Berlin: 'de', Vienna: 'de', Amsterdam: 'nl',
+  Madrid: 'es', Rome: 'it', Lisbon: 'pt', Stockholm: 'sv', Warsaw: 'pl',
+  Mexico_City: 'es', Bogota: 'es', Lima: 'es', Santiago: 'es', Buenos_Aires: 'es', Sao_Paulo: 'pt',
 };
 
 /** Turns a browser language tag such as "ta-IN" into a key of LOCAL, or undefined. */
@@ -74,17 +72,17 @@ export function matchLanguage(tag) {
 }
 
 /**
- * Languages worth greeting this visitor in: the one their device uses, else
- * those of an Indian-English device, else those of their time zone.
+ * The language to greet this visitor in: the one their device uses, else the
+ * main one of their time zone. Undefined means English only.
  */
-export function localLanguages(tags = [], timeZone = '') {
+export function localLanguage(tags = [], timeZone = '') {
   for (const tag of tags) {
     const match = matchLanguage(tag);
-    if (match) return [match];
+    if (match) return match;
   }
-  if (tags.some((tag) => /^en-in$/i.test(tag))) return INDIA;
+  if (tags.some((tag) => /^en-in$/i.test(tag))) return undefined; // Indian English, wherever they are
   const city = timeZone.split('/').pop();
-  return Object.hasOwn(ZONES, city) ? ZONES[city] : [];
+  return Object.hasOwn(ZONES, city) ? ZONES[city] : undefined;
 }
 
 /** Random index below `length` that differs from `previous`. */

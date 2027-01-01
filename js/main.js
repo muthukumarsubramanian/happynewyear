@@ -1,5 +1,5 @@
 import { Show, countdown, drawStars, makeStars } from './fireworks.js';
-import { LOCAL, MESSAGES, RTL, localLanguages, matchLanguage, pickDifferent } from './messages.js';
+import { LOCAL, MESSAGES, RTL, localLanguage, matchLanguage, pickDifferent } from './messages.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('fireworks').getContext('2d');
@@ -9,8 +9,9 @@ const show = new Show({ onBurst: boom });
 let stars = [];
 const shareUrl = document.querySelector('link[rel=canonical]').href;
 const params = new URLSearchParams(location.search);
-const chosen = matchLanguage(params.get('lang')); // ?lang=ta picks the language by hand
-const languages = chosen ? [chosen] : localLanguages(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
+// ?lang=ta picks the language by hand
+const language = matchLanguage(params.get('lang'))
+  ?? localLanguage(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
 let lastMessage;
 let audio = null;
 let soundOn = false;
@@ -64,7 +65,6 @@ function chooseWords() {
   try { localStorage.setItem('lastMessage', lastMessage); } catch { /* storage blocked */ }
   $('message').textContent = MESSAGES[lastMessage];
 
-  const language = languages[Math.floor(Math.random() * languages.length)];
   $('local').hidden = !language;
   if (!language) return;
   $('local').textContent = LOCAL[language];

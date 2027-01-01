@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LOCAL, MESSAGES, RTL, ZONES, localLanguages, matchLanguage, pickDifferent } from '../js/messages.js';
+import { LOCAL, MESSAGES, RTL, ZONES, localLanguage, matchLanguage, pickDifferent } from '../js/messages.js';
 
 test('wishes are unique, mention family and fit the card', () => {
   assert.equal(new Set(MESSAGES).size, MESSAGES.length);
@@ -27,19 +27,25 @@ test('a bad remembered value still gives a valid wish', () => {
 });
 
 test('every language used by a time zone has a greeting', () => {
-  for (const code of [...Object.values(ZONES).flat(), ...RTL]) assert.ok(LOCAL[code], code);
+  for (const code of [...Object.values(ZONES), ...RTL]) assert.ok(LOCAL[code], code);
 });
 
 test('device language wins over time zone', () => {
-  assert.deepEqual(localLanguages(['en-US', 'ta-IN'], 'Europe/Paris'), ['ta']);
+  assert.equal(localLanguage(['en-US', 'ta-IN'], 'Europe/Paris'), 'ta');
+  assert.equal(localLanguage(['en-IN', 'hi-IN'], 'Asia/Kolkata'), 'hi');
 });
 
-test('English devices fall back to region, then time zone', () => {
-  assert.ok(localLanguages(['en-IN'], 'America/New_York').includes('ta'));
-  assert.ok(localLanguages(['en-US'], 'Asia/Calcutta').includes('hi'));
-  assert.deepEqual(localLanguages(['en-GB'], 'America/Argentina/Buenos_Aires'), ['es']);
-  assert.deepEqual(localLanguages(['en-US'], 'America/New_York'), []);
-  assert.deepEqual(localLanguages(undefined, undefined), []);
+test('English devices use the time zone when it has one clear language', () => {
+  assert.equal(localLanguage(['en-US'], 'Asia/Tokyo'), 'ja');
+  assert.equal(localLanguage(['en-GB'], 'America/Argentina/Buenos_Aires'), 'es');
+});
+
+test('no clear language means English only', () => {
+  for (const zone of ['Asia/Kolkata', 'Asia/Calcutta', 'Asia/Singapore', 'Europe/Zurich', 'America/New_York', 'UTC']) {
+    assert.equal(localLanguage(['en-US'], zone), undefined, zone);
+  }
+  assert.equal(localLanguage(['en-IN'], 'Asia/Dubai'), undefined);
+  assert.equal(localLanguage(undefined, undefined), undefined);
 });
 
 test('language tags are matched safely', () => {
