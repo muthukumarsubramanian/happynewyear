@@ -1,4 +1,5 @@
 import { Show, countdown, drawStars, makeStars } from './fireworks.js';
+import { LOCAL, MESSAGES, RTL, localLanguages, matchLanguage, pickDifferent } from './messages.js';
 
 const $ = (id) => document.getElementById(id);
 const ctx = $('fireworks').getContext('2d');
@@ -7,6 +8,10 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const show = new Show({ onBurst: boom });
 let stars = [];
 const shareUrl = document.querySelector('link[rel=canonical]').href;
+const params = new URLSearchParams(location.search);
+const chosen = matchLanguage(params.get('lang')); // ?lang=ta picks the language by hand
+const languages = chosen ? [chosen] : localLanguages(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
+let lastMessage;
 let audio = null;
 let soundOn = false;
 let celebrating = false;
@@ -51,7 +56,24 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+// A different wish on every load and replay, remembered only on this device.
+function chooseWords() {
+  let previous = lastMessage;
+  try { previous ??= Number(localStorage.getItem('lastMessage') ?? NaN); } catch { /* storage blocked */ }
+  lastMessage = pickDifferent(MESSAGES.length, previous);
+  try { localStorage.setItem('lastMessage', lastMessage); } catch { /* storage blocked */ }
+  $('message').textContent = MESSAGES[lastMessage];
+
+  const language = languages[Math.floor(Math.random() * languages.length)];
+  $('local').hidden = !language;
+  if (!language) return;
+  $('local').textContent = LOCAL[language];
+  $('local').lang = language;
+  $('local').dir = RTL.includes(language) ? 'rtl' : 'ltr';
+}
+
 async function play() {
+  chooseWords();
   celebrating = false;
   show.sparks = [];
   ctx.clearRect(0, 0, innerWidth, innerHeight);
@@ -129,7 +151,8 @@ document.addEventListener('click', (e) => {
 });
 
 // Opened without ?v=: show the full link, so copying the address shares the same one.
-history.replaceState(null, '', new URL(shareUrl).search);
+params.set('v', new URL(shareUrl).searchParams.get('v'));
+history.replaceState(null, '', `?${params}`);
 
 addEventListener('resize', resize);
 resize();
