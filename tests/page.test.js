@@ -9,7 +9,10 @@ const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" co
 
 test('link preview tags announce Happy New Year 2027', () => {
   for (const key of ['og:title', 'twitter:title']) assert.match(meta(key), /Happy New Year 2027/);
-  assert.match(meta('og:description'), /Muthu/);
+  for (const key of ['description', 'og:description', 'twitter:description']) {
+    assert.match(meta(key), /Tap to open/);
+    assert.match(meta(key), /Muthu &amp; Family/);
+  }
   assert.equal(meta('og:url'), site);
   assert.equal(meta('twitter:card'), 'summary_large_image');
 });
@@ -28,9 +31,9 @@ test('local files referenced by the page exist', () => {
   for (const [, path] of html.matchAll(/(?:src|href)="(?!https?:)([^"]+)"/g)) assert.ok(existsSync(new URL(path, root)), path);
 });
 
-test('the message greets families and is signed by Muthu', () => {
+test('the message greets families and is signed by Muthu & Family', () => {
   assert.match(html, /you and your family/);
-  assert.match(html, /class="sign">[^<]*Muthu/);
+  assert.match(html, /class="sign">Muthu &amp; Family</);
 });
 
 test('ids used by main.js exist in the page', () => {
