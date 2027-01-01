@@ -6,6 +6,7 @@ const starCtx = $('stars').getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const show = new Show({ onBurst: boom });
 let stars = [];
+const shareUrl = document.querySelector('link[rel=canonical]').href;
 let audio = null;
 let soundOn = false;
 let celebrating = false;
@@ -110,13 +111,12 @@ $('more').addEventListener('click', () => salvo(9));
 $('replay').addEventListener('click', play);
 
 $('share').addEventListener('click', async () => {
-  const url = document.querySelector('link[rel=canonical]').href;
   if (navigator.share) {
-    try { await navigator.share({ title: document.title, url }); } catch { /* share sheet closed */ }
+    try { await navigator.share({ title: document.title, url: shareUrl }); } catch { /* share sheet closed */ }
     return;
   }
   try {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(shareUrl);
     $('share').textContent = 'Link copied';
   } catch {
     $('share').textContent = 'Copy failed';
@@ -127,6 +127,9 @@ $('share').addEventListener('click', async () => {
 document.addEventListener('click', (e) => {
   if (celebrating && !calm.matches && !e.target.closest('button')) show.launch(e.clientX, e.clientY);
 });
+
+// Opened without ?v=: show the full link, so copying the address shares the same one.
+history.replaceState(null, '', new URL(shareUrl).search);
 
 addEventListener('resize', resize);
 resize();

@@ -13,7 +13,7 @@ test('link preview tags announce Happy New Year 2027', () => {
     assert.match(meta(key), /Tap to open/);
     assert.match(meta(key), /Muthu &amp; Family/);
   }
-  assert.equal(meta('og:url'), site);
+  assert.equal(meta('og:url'), `${site}?v=2`);
   assert.equal(meta('twitter:card'), 'summary_large_image');
 });
 
@@ -39,4 +39,12 @@ test('the message greets families and is signed by Muthu & Family', () => {
 test('ids used by main.js exist in the page', () => {
   const js = readFileSync(new URL('js/main.js', root), 'utf8');
   for (const [, id] of js.matchAll(/\$\('([^']+)'\)/g)) assert.ok(html.includes(`id="${id}"`), id);
+});
+
+test('the Share button sends the same versioned link as the preview', () => {
+  assert.equal(html.match(/rel="canonical" href="([^"]+)"/)[1], meta('og:url'));
+  const js = readFileSync(new URL('js/main.js', root), 'utf8');
+  assert.match(js, /shareUrl = document\.querySelector\('link\[rel=canonical\]'\)\.href/);
+  assert.match(js, /url: shareUrl/);
+  assert.match(js, /writeText\(shareUrl\)/);
 });
